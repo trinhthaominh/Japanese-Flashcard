@@ -2,12 +2,15 @@
 function settings(){view('settings',heading('Cài đặt')+`<section class="panel stack">${select('theme','Giao diện',['Theo hệ thống','Sáng','Tối'],state.theme,'state.theme=+this.value;save();header()')}
 <label>Mục tiêu đánh giá thẻ mỗi ngày<input type="number" min="1" value="${state.goal}" onchange="if(this.value>0&&Number.isSafeInteger(+this.value)){state.goal=+this.value;save()}else this.value=state.goal"></label>
 <h3>Dữ liệu trên thiết bị</h3><p class="sub">Hãy sao lưu trước khi chuyển trình duyệt, di chuyển file HTML hoặc xóa dữ liệu duyệt web.</p>
-${btn('Xuất bản sao JSON',"download('mimi-'+dateKey()+'.json',JSON.stringify(state))")}${btn('Khôi phục từ JSON',"$('json').click()")}${L()?btn('Kết thúc bài hiện tại',"if(confirm('Đóng bài này và giữ lại tiến độ từng thẻ?')){state.lesson=null;save();home()}",'red'):''}</section>`)}
+${btn('Xuất bản sao JSON',"download('mimi-'+dateKey()+'.json',JSON.stringify(state))")}${btn('Khôi phục từ JSON',"$('json').click()")}${L()?btn('Kết thúc bài hiện tại',"endLesson()",'red'):''}</section>`)}
+async function endLesson(){
+ if(!await openDialog({title:'Kết thúc bài hiện tại?',message:'Tiến độ của từng thẻ vẫn được giữ lại.',ok:'Kết thúc'}))return
+ state.lesson=null;save();home();toast('Đã kết thúc bài học')}
 function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('csv')?'text/csv':'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('json').onchange=async e=>{let file=e.target.files[0];e.target.value='';if(!file)return
  try{let obj=JSON.parse(await file.text());validateBackup(obj)
- if(confirm('Thay dữ liệu hiện tại bằng bản sao gồm '+obj.decks.length+' bộ từ?')){state=obj;save();home()}}
- catch{alert('Bản sao không hợp lệ hoặc không đúng phiên bản Mimi V4.')}}
+ if(await openDialog({title:'Khôi phục dữ liệu?',message:'Dữ liệu hiện tại sẽ được thay bằng bản sao gồm '+obj.decks.length+' bộ từ.',ok:'Khôi phục',danger:true})){state=obj;replaceSample(state);save();home();toast('Đã khôi phục dữ liệu')}}
+ catch{toast('Bản sao không hợp lệ hoặc không đúng phiên bản Mimi V4.','error')}}
 function validateBackup(s){
  const ok=b=>{if(!b)throw Error()}
  const row=w=>Array.isArray(w)&&w.length>=4&&w.every(t=>typeof t==='string')&&/^\d+(-\d+)?$/.test(w[0])&&w.slice(1,4).every(Boolean)

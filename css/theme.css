@@ -30,3 +30,4 @@ button.primary{color:#fff;background:#cf5074;border-color:#be4065;box-shadow:0 4
 body{font-synthesis:none}.jp{font-family:"Be Vietnam Pro","Hiragino Mincho ProN","Yu Mincho",serif}.hero h1{line-height:1.35}.hero p{max-width:49%}@media(max-width:700px){.hero p{max-width:100%}.tile strong{font-size:12px}}
 @media(min-width:701px) and (max-width:850px){.tile strong{font-size:16px}.hero p{text-wrap:balance}}
 .logo{display:block;width:auto;height:58px}@media(max-width:700px){.logo{height:46px}}
+.card .mini{width:64px;height:64px;left:calc(50% - 32px);top:10px}.card .face{padding-top:28px}.mini+.mini{margin-left:8px}.panel>div>.mini{width:88px;height:88px}.cover .mini{width:48px;height:48px}@media(max-width:700px){.card .mini{width:54px;height:54px;left:calc(50% - 40px)}.cover .mini{width:36px;height:36px}}

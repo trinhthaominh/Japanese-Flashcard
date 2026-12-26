@@ -34,6 +34,6 @@ function advance(){let q=L().quiz;if(q.i+1===q.questions.length){q.elapsed=Math.
  save();result()}else{q.i++;save();ask()}}
 function wrong(){return L().quiz.questions.filter(a=>!a.ok).map(a=>a.id)}
 function result(){let q=L().quiz,n=q.questions.length,bad=wrong().length,t=q.elapsed
- view('result',`<section class="panel stack" style="text-align:center"><div>${[1,0,2].map(sticker).join("")}</div><h1 class="jp red">おめでとう！</h1><h2>正解率 ${percent(n-bad,n)}%</h2>
+ view('result',`<section class="panel stack" style="text-align:center"><div>${shuffle([...Array(stickerCount).keys()]).slice(0,3).map(sticker).join("")}</div><h1 class="jp red">おめでとう！</h1><h2>正解率 ${percent(n-bad,n)}%</h2>
  <p>Đúng ${n-bad}/${n} · Sai ${bad}/${n}</p><p>${L().ids.length} thẻ · ${Math.floor(t/60)} phút ${t%60} giây</p>
  ${bad?btn('Ôn lại '+bad+' từ sai','study(wrong())','primary'):''}${btn('Làm lại bài tập','quiz(L().quiz.kind,L().quiz.len)')}${endBtns()}</section>`)}

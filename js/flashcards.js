@@ -29,7 +29,7 @@ function showCard(autoplay=true){
  let ex=w[4]||'',first=ex.split(/\n| \/ /)[0]
  view('card',`<div class="row">${btn(icon('back'),'home()','flat','aria-label="Trang chủ"')}<b class="grow">${esc(state.decks[l.refs[id][0]].name)}</b>${l.index+1} / ${l.ids.length} ${btn(icon('list'),'lessonList()','flat','aria-label="Danh sách"')}</div>
  ${meter(l.index+1,l.ids.length)}
- <section id="card" class="panel card" onclick="if(!event.target.closest('button,details'))flip()"><div class="row">${sticker(l.index%3)}<b class="stamp">${w[0]}</b><div class="actions">${btn(icon('sound'),'speak()','flat','aria-label="Phát âm" '+(voice()?'':'disabled'))}${btn(icon('star',p.star),'toggleStar()','flat '+(p.star?'red':''),'aria-label="Đánh dấu"')}</div></div>
+ <section id="card" class="panel card" onclick="if(!event.target.closest('button,details'))flip()"><div class="row">${sticker(parseInt(w[0]))}<b class="stamp">${w[0]}</b><div class="actions">${btn(icon('sound'),'speak()','flat','aria-label="Phát âm" '+(voice()?'':'disabled'))}${btn(icon('star',p.star),'toggleStar()','flat '+(p.star?'red':''),'aria-label="Đánh dấu"')}</div></div>
  <div class="face">${face}${f&&first?`<div class="example jp" lang="ja">${example(first)}</div>`:''}</div>
  ${f&&(ex!==first||w.slice(5).some(Boolean))?`<details><summary>Ví dụ và từ liên quan</summary><div style="white-space:pre-line">${example(ex)}</div>${w.slice(5).map((x,i)=>x?'<p>'+fields[i+5]+' · '+esc(x)+'</p>':'').join('')}</details>`:''}
  <small class="center">${f?(l.rated[id]?'Đã đánh giá · '+['','Chưa nhớ','Khó','Đã nhớ'][l.rated[id]]:'Đánh giá mức độ ghi nhớ'):'Chạm để lật thẻ'}</small></section>

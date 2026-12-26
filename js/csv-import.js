@@ -25,8 +25,11 @@ function importPage(){
  setupDraft=page==='setup'?{nodes:[...app.childNodes],scroll:window.scrollY}:null
  view('book',heading('Nhập từ vựng',setupDraft?'restoreSetup()':'home()')+`<div class="panel stack"><div class="drop" id="drop">${icon('upload')}<b>Kéo thả file CSV vào đây</b>${btn('Chọn file CSV',"$('csv').click()",'primary')}</div>
  <p class="sub">File UTF-8, phân cách bằng dấu phẩy. Dòng đầu là tên cột. Dữ liệu chỉ được đọc trên thiết bị này.</p>
- ${btn('Tải CSV mẫu',"download('mimi.csv','\\uFEFF'+fields.join(',')+'\\n'+sample.split('\\n').map(x=>x+',,,,').join('\\n'))",'flat red')}</div><div id="preview" class="stack"></div>`)
+ ${btn('Tải CSV mẫu','downloadTemplate()','flat red')}</div><div id="preview" class="stack"></div>`)
  $('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();readCsv(e.dataTransfer.files[0])}}
+function downloadTemplate(){
+ let cell=t=>/[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t
+ download('mimi.csv','\uFEFF'+[fields,...defaultRows.slice(0,10)].map(w=>w.map(cell).join(',')).join('\n'))}
 $('csv').onchange=e=>{readCsv(e.target.files[0]);e.target.value=''}
 async function readCsv(file){if(!file)return
  try{let [headers,...rows]=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()))
@@ -49,7 +52,7 @@ function preview(){let map=fields.map((_,i)=>+$('col'+i).value-1),used=map.filte
  $('report').innerHTML=new Set(used).size!==used.length||map.slice(1,4).includes(-1)?'<div class="warn">Chọn đủ 3 cột bắt buộc và không dùng lại một cột.</div>':`<b>${valid.length} hợp lệ · ${errors.length} lỗi · ${duplicates.length} trùng số · ${pairs} cặp</b>
  ${errors.length||duplicates.length?`<details><summary class="red">Các dòng sẽ bỏ qua</summary>Dòng lỗi (tính theo bản ghi) ${errors.join(', ')}<br>No trùng ${duplicates.join(', ')}</details>`:''}
  <div class="scroll"><table><tr>${fields.map(t=>'<th>'+t+'</th>').join('')}</tr>${valid.slice(0,5).map(w=>'<tr>'+w.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')}</table></div>${valid.length?btn('Lưu '+valid.length+' thẻ','commitCsv()','primary'):''}`}
-function commitCsv(){let name=$('name').value.trim();if(!name)return alert('Nhập tên bộ từ.')
- state.decks.push({...deck(name,pending.valid),custom:true});pending=null;state.active=state.decks.length-1;save();setup()}
+function commitCsv(){let name=$('name').value.trim();if(!name)return toast('Nhập tên bộ từ.','error')
+ state.decks.push({...deck(name,pending.valid),custom:true});pending=null;state.active=state.decks.length-1;save();setup();toast('Đã lưu bộ từ “'+name+'”')}
 
 

@@ -1,7 +1,7 @@
 'use strict'
 const modes=['Nhận diện Kanji','Nhớ cách đọc','Nhớ nghĩa','Học ngược','Nghe và nhớ']
 function voice(){return window.speechSynthesis?.getVoices().find(v=>/^ja(-|$)/i.test(v.lang)&&v.localService)}
-function speak(){let v=voice();if(!v)return alert('Thiết bị chưa có giọng đọc tiếng Nhật ngoại tuyến.')
+function speak(){let v=voice();if(!v)return toast('Thiết bị chưa có giọng đọc tiếng Nhật ngoại tuyến.','error')
  let u=new SpeechSynthesisUtterance(current()[2].replace(/[・/]/g,'、'));u.voice=v;u.lang='ja-JP';u.rate=.88;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function updateVoice(){if($('mode'))$('mode').options[4].disabled=!voice()}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=updateVoice;voice()}
@@ -38,8 +38,8 @@ function refresh(){
  let msg=invalid?'Kiểm tra lại số bắt đầu và kết thúc.':!n?'Không có thẻ phù hợp.':count>n?'Tối đa '+n+' thẻ. Hãy chọn “Tất cả”.':count<1||!Number.isInteger(count)?'Nhập số thẻ nguyên dương.':''
  $('start').innerHTML=msg?'<div class="warn">'+msg+'</div>':btn('Bắt đầu học '+count+' thẻ','begin()','primary')+(unresolved.length?'<small>Các cặp chưa xác nhận sẽ được bỏ qua.</small>':'')}
 function editPair(id){let parts=halves(D().rows.find(w=>w[0]===id))
- for(let w of parts)for(let i=0;i<3;i++){w[i+1]=$('part'+w[0]+'_'+i).value.trim();if(!w[i+1])return alert('Điền đủ từ, cách đọc và nghĩa cho cả hai thẻ.')}
- D().parts[id]=parts;save();refresh()}
+ for(let w of parts)for(let i=0;i<3;i++){w[i+1]=$('part'+w[0]+'_'+i).value.trim();if(!w[i+1])return toast('Điền đủ từ, cách đọc và nghĩa cho cả hai thẻ.','error')}
+ D().parts[id]=parts;save();refresh();toast('Đã lưu cặp từ')}
 function begin(){let {pool,split}=selection(),order=+$('order').value
  if(order===1)pool=shuffle(pool).sort((a,b)=>+!!progress(a).seen- +!!progress(b).seen)
  if(order===2)pool.sort((a,b)=>(progress(a).grade||0)-(progress(b).grade||0))
