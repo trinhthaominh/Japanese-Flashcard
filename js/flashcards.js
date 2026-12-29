@@ -63,7 +63,7 @@ function rate(grade) {
       ? 600000
       : 86400000 * (grade === 2 ? 1 : [1, 3, 7, 14, 30, 60][p.level - 1]));
   l.rated[id] = grade;
-  log();
+  log(current(), grade);
   move(1);
 }
 function showCard(autoplay = true) {
@@ -173,13 +173,28 @@ function endBtns() {
     btn("Về trang chủ", "home()", "flat")
   );
 }
+// A card counts as memorised when its latest rating is "Đã nhớ" (grade 3), the same rule the library uses.
 function finished() {
   let l = L();
   l.step = "done";
   save();
+  let total = l.ids.length,
+    known = l.ids.filter((id) => record(id).grade === 3).length,
+    today = new Date().toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }),
+    [a, b, c, d, e] = shuffle([...Array(stickerCount).keys()]),
+    box = (n, count, label) =>
+      `<div>${sticker(n)}<b>${count}</b><span>${label}</span></div>`;
   view(
     "done",
     heading("Kết thúc lượt học") +
-      `<section class="panel stack"><h3>Đã đánh giá ${Object.keys(l.rated).length} / ${l.ids.length} thẻ</h3>${btn("Luyện tập", "quizSetup()", "primary")}${btn("Học lại", "study(L().ids)")}${endBtns()}</section>`,
+      `<section class="panel stack done"><div class="cheer">${[a, b, c].map((n) => sticker(n)).join("")}</div>
+ <h2 class="jp red">お疲れさま！</h2><span class="today">${today}</span>
+ <div class="score">${box(d, known, "từ đã thuộc")}${box(e, total - known, "từ chưa thuộc")}</div>
+ <small>Tổng cộng ${total} thẻ trong lượt này</small>
+ ${btn("Luyện tập", "quizSetup()", "primary")}${btn("Học lại", "study(L().ids)")}${endBtns()}</section>`,
   );
 }
